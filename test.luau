@@ -1,7 +1,12 @@
-local target = require("./ButtonFx").target
+local ButtonFx = require("./ButtonFx")
+local target, outlined = ButtonFx.target, ButtonFx.outlined
 assert(target(false, false, false) == 1)
 assert(target(true, false, false) > 1)
 assert(target(false, true, false) == target(true, true, false))
 assert(target(true, true, true) == target(false, false, true))
 assert(target(false, false, true) < 1)
 print("Button scale checks passed")
+assert(not outlined(false, false, false))
+assert(outlined(true, false, false) and outlined(false, true, false) and outlined(false, false, true))
+assert(outlined(true, true, true))
+print("Reduced motion checks passed")

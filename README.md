@@ -19,9 +19,14 @@ From a LocalScript next to both the module and a TextButton named Buy, use
 
 Use a centered anchor for symmetrical scaling and reserve 4% extra space. Each button must be free of other UIScale objects. Attach once. Cleanup runs on destruction or when you call detach. Handle purchase validation separately on the server.
 
+For players who prefer less motion, pass an option. A white outline then shows on hover, selection and activation, and the button keeps its size. A UIStroke of your own stays as it is.
+
+    local reduced = game:GetService("GuiService").ReducedMotionEnabled
+    local detach = fx.attach(button, {reducedMotion = reduced})
+
 ## Checks
 
-Run `luau test.luau` from the checkout to verify scale priority. In Studio check mouse hover, gamepad selection and touch activation. Try rapid taps, then remove the panel during a pulse and check Output for errors. Offline tests cover scale selection only.
+Run `luau test.luau` from the checkout to verify scale priority and the outline. In Studio check mouse hover, gamepad selection and touch activation. Try rapid taps, then remove the panel during a pulse and check Output for errors. With `reducedMotion = true`, select the button with a gamepad: the outline should show and hide without the button changing size. Tap it rapidly, then call detach: the outline should be gone. Offline tests cover the choice of scale and outline only.
 
 MIT licensed.
 

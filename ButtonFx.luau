@@ -6,9 +6,35 @@ function ButtonFx.target(hovered: boolean, selected: boolean, pressed: boolean):
 	return if hovered or selected then 1.04 else 1
 end
 
-function ButtonFx.attach(button: GuiButton): () -> ()
+-- With reduced motion an outline shows or hides at once, and the size stays the same.
+function ButtonFx.outlined(hovered: boolean, selected: boolean, pressed: boolean): boolean
+	return hovered or selected or pressed
+end
+
+-- The outline sits on a frame of its own, so a UIStroke the button already has is not changed.
+local function addOutline(button: GuiButton): Frame
+	local cue = Instance.new("Frame")
+	cue.Name = "ButtonFxOutline"
+	cue.BackgroundTransparency = 1
+	cue.Size = UDim2.fromScale(1, 1)
+	cue.ZIndex = button.ZIndex + 1
+	cue.Visible = false
+	local corner = button:FindFirstChildOfClass("UICorner")
+	if corner then corner:Clone().Parent = cue end
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.new(1, 1, 1)
+	stroke.Thickness = 3
+	stroke.Parent = cue
+	cue.Parent = button
+	return cue
+end
+
+export type Options = {reducedMotion: boolean?}
+
+function ButtonFx.attach(button: GuiButton, options: Options?): () -> ()
 	assert(not button:FindFirstChildOfClass("UIScale"), "Button already has a UIScale")
 	local service = game:GetService("TweenService")
+	local outline: Frame? = if options and options.reducedMotion then addOutline(button) else nil
 	local scale = Instance.new("UIScale")
 	scale.Parent = button
 	local hovered = false
@@ -20,6 +46,10 @@ function ButtonFx.attach(button: GuiButton): () -> ()
 
 	local function update()
 		if detached then return end
+		if outline then
+			outline.Visible = ButtonFx.outlined(hovered, selected, pressed)
+			return
+		end
 		if current then current:Cancel() end
 		local goal = ButtonFx.target(hovered, selected, pressed)
 		local tween = service:Create(scale, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {Scale = goal})
@@ -32,6 +62,7 @@ function ButtonFx.attach(button: GuiButton): () -> ()
 		detached = true
 		for _, connection in connections do connection:Disconnect() end
 		if current then current:Cancel() end
+		if outline then outline:Destroy() end
 		scale:Destroy()
 	end
 
